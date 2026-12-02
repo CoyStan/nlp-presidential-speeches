@@ -112,7 +112,8 @@ def heatmap(
             v = matrix[i, j]
             if v > 0:
                 label = fmt.format(v)
-                if float(label) == 0:  # tiny but not zero: show "<1" or "<0.01"
+                if fmt in ("{:.0f}", "{:.1f}", "{:.2f}") and float(label) == 0:
+                    # tiny but not zero: show "<1", "<0.1" or "<0.01"
                     decimals = len(label.split(".")[1]) if "." in label else 0
                     label = "<" + fmt.format(10.0**-decimals)
                 ax.text(j, i, label, ha="center", va="center", fontsize=8,

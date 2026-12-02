@@ -117,7 +117,7 @@ class TinyGPT(nn.Module):
 
 
 def make_batches(ids: np.ndarray, context: int, batch_size: int, rng: np.random.Generator):
-    starts = rng.integers(0, len(ids) - context - 1, size=batch_size)
+    starts = rng.integers(0, len(ids) - context, size=batch_size)  # last start still has a target
     x = np.stack([ids[s : s + context] for s in starts])
     y = np.stack([ids[s + 1 : s + context + 1] for s in starts])
     return torch.from_numpy(x).long(), torch.from_numpy(y).long()
@@ -126,6 +126,7 @@ def make_batches(ids: np.ndarray, context: int, batch_size: int, rng: np.random.
 @torch.no_grad()
 def evaluate(model: TinyGPT, ids: np.ndarray, n_batches: int = 20, batch_size: int = 64, seed: int = 0) -> float:
     """Average next-token cross-entropy (in nats) on held-out text."""
+    was_training = model.training
     model.eval()
     rng = np.random.default_rng(seed)
     losses = []
@@ -134,7 +135,7 @@ def evaluate(model: TinyGPT, ids: np.ndarray, n_batches: int = 20, batch_size: i
         x, y = x.to(model.device), y.to(model.device)
         logits = model(x)
         losses.append(F.cross_entropy(logits.view(-1, logits.size(-1)), y.view(-1)).item())
-    model.train()
+    model.train(was_training)
     return float(np.mean(losses))
 
 

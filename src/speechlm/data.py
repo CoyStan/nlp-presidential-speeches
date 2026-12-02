@@ -45,8 +45,8 @@ def load_speeches(path: str | Path | None = None, dedupe: bool = True) -> pd.Dat
     such as ``nation&#39;s`` or ``&mdash;``, which become ``nation's`` and a dash.
 
     With ``dedupe=True`` (the default), speeches that share a title and date are
-    collapsed to the longest version. The raw file has 7 such pairs (e.g. two
-    copies of Benjamin Harrison's annual messages with slightly different text).
+    collapsed to the longest version. The raw file has 6 such pairs (e.g. two
+    copies of each of Benjamin Harrison's four annual messages).
     """
     path = Path(path) if path else find_data_file()
     with open(path, encoding="utf-8") as f:
