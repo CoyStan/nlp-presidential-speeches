@@ -6,10 +6,11 @@
 
 - **Publisher:** Miller Center of Public Affairs, University of Virginia.
 - **Where:** [data.millercenter.org](https://data.millercenter.org/) (bulk download) and [millercenter.org/the-presidency/presidential-speeches](https://millercenter.org/the-presidency/presidential-speeches).
-- **Terms:** The Miller Center's data page says the data are "offered as-is, with no warranty or support, for the use of the research and academic communities", that "the speeches are in the public domain", and asks users to cite it.
+- **Terms:** The Miller Center's data page says the data are "offered as-is, with no warantee [sic] or support, for the use of the research and academic communities", that "the speeches are in the public domain", and asks users to cite it. It links to no separate license or terms-of-use page (checked December 2, 2026; millercenter.org/terms-of-use returns "not found").
+- **How this repository uses it:** the transcripts are redistributed for teaching, on the basis of that public-domain statement, with the requested citation. Questions about the data can go to the contact listed on the Miller Center's data page.
 - **Requested citation:** Miller Center of Public Affairs, University of Virginia. "Presidential Speeches: Downloadable Data." data.millercenter.org.
 
-The MIT license in this repository covers the code, not the speeches. The titles and URL slugs were written by the Miller Center.
+The repository's licenses (MIT for code, CC BY 4.0 for course content) do not apply to the speeches. The titles and URL slugs were written by the Miller Center.
 
 This copy was collected in 2023. The Miller Center's archive keeps growing, so a fresh download will contain more speeches.
 

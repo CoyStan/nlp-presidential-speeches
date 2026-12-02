@@ -2,7 +2,8 @@
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CoyStan/nlp-presidential-speeches/blob/main/notebooks/01_corpus_and_tokens.ipynb)
 [![Tests](https://github.com/CoyStan/nlp-presidential-speeches/actions/workflows/ci.yml/badge.svg)](https://github.com/CoyStan/nlp-presidential-speeches/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
+[![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey.svg)](LICENSE-CONTENT)
 
 A hands-on course for **public administration and public policy students** on how large language models (LLMs) like ChatGPT work. You build one, step by step, from every U.S. presidential speech in the Miller Center archive: 1,034 speeches, George Washington to Joe Biden, 4.5 million words.
 
@@ -140,8 +141,20 @@ pip install playwright && playwright install chromium   # optional: browser test
 
 ## License and citation
 
-Code is released under the [MIT License](LICENSE). The speech transcripts are public domain, provided by the Miller Center; please cite them as:
+This repository has three parts, each under its own terms:
+
+| What | License |
+|---|---|
+| **Code**: everything in `src/`, `scripts/`, `tests/`, code cells in the notebooks, and the JavaScript in `docs/index.html` | [MIT](LICENSE) |
+| **Course content**: notebook text, the instructor guide, grading note, README, diagrams in `docs/assets/`, and the explorer's text | [CC BY 4.0](LICENSE-CONTENT) |
+| **Speech transcripts** in `data/` | Public domain, provided by the Miller Center ([details](data/README.md)) |
+
+You are welcome to reuse and adapt the course, including in your own classes. Please credit it as:
+
+> "How LLMs are built, told through 230 years of presidential speeches" by Quetzali Ramirez Guillen, licensed under CC BY 4.0. https://github.com/CoyStan/nlp-presidential-speeches
+
+and cite the speeches as the Miller Center requests:
 
 > Miller Center of Public Affairs, University of Virginia. "Presidential Speeches: Downloadable Data." data.millercenter.org.
 
-Originally developed as course material for a public administration class.
+Created by Quetzali Ramirez Guillen, originally as course material for a public administration class.
