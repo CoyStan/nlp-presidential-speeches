@@ -57,7 +57,7 @@ Pairs work better than individuals: one student drives, the other reads the expl
 
 ### 6 · Attention & a tiny GPT
 - **Hook:** "Union" in "the union army", "the soviet union" and "labor union members".
-- **Key moment:** the honest result. At this scale, counting is competitive with the transformer. Use it to explain why scale (data and compute) is the central story of modern AI, and why compute and data are now policy topics.
+- **Key moment:** the learning-curve chart. After a few minutes of training the transformer still loses to counting; after 20 minutes it beats the best n-gram model on unseen speeches. Use it to explain why scale (data and compute) is the central story of modern AI, and why compute and data are now policy topics.
 - **Discussion:** Instruction tuning and preference tuning are made of human choices. Whose preferences should a government chatbot reflect?
 
 ### 7 · Hallucination & governance
