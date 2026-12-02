@@ -1,1 +1,136 @@
-# nlp-presidential-speeches
+# How LLMs are built, told through 230 years of presidential speeches
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CoyStan/nlp-presidential-speeches/blob/main/notebooks/01_corpus_and_tokens.ipynb)
+[![Tests](https://github.com/CoyStan/nlp-presidential-speeches/actions/workflows/ci.yml/badge.svg)](https://github.com/CoyStan/nlp-presidential-speeches/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
+
+A hands-on course for **public administration and public policy students** on how large language models (LLMs) like ChatGPT work. You build one, step by step, from every U.S. presidential speech in the Miller Center archive: 1,034 speeches, George Washington to Joe Biden, 4.5 million words.
+
+No prior coding is required. Every notebook runs in the browser on Google Colab, explains each step in plain language, and ends with what it means for government.
+
+<p align="center">
+  <img src="docs/assets/how-an-llm-writes.svg" alt="How a language model writes: the text so far goes into a model, which gives probabilities for the next word (americans 71%, citizens 22%); one word is picked, added, and the loop repeats." width="100%">
+</p>
+
+## What you will find out
+
+- Why "the public ___" predicts *debt* and *lands*, but "my public ___" predicts *life*, and why that one extra word is the key idea behind every LLM.
+- Why the same question gets a different answer each time, and what that means for audit trails.
+- Why a model that memorizes its training data is a privacy risk.
+- How "welfare" moved from *happiness and prosperity* (1789-1899) to *reform, recipients and rolls* (1945-2023), and how a model picks that up.
+- How to train a small GPT-style transformer on a laptop.
+- Why the model confidently says the Constitution was adopted in **1868**, and how to evaluate AI tools before an agency relies on them.
+
+## Learning path
+
+<p align="center">
+  <img src="docs/assets/learning-path.svg" alt="Seven notebooks: 1 corpus and tokens, 2 next-word probabilities, 3 generating text, 4 why n-grams break, 5 embeddings, 6 attention and a tiny transformer, 7 hallucination and governance." width="100%">
+</p>
+
+| # | Notebook | You will | Policy question | Open |
+|---|---|---|---|---|
+| 1 | [Corpus & tokens](notebooks/01_corpus_and_tokens.ipynb) | Inspect and clean the data, split text into tokens, learn sub-word tokenization | What data went in, and whose voice is missing? | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CoyStan/nlp-presidential-speeches/blob/main/notebooks/01_corpus_and_tokens.ipynb) |
+| 2 | [Next-word probabilities](notebooks/02_next_word_probabilities.ipynb) | Build bigram and trigram models by counting, trace predictions to sources | Can we tell where a model's output came from? | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CoyStan/nlp-presidential-speeches/blob/main/notebooks/02_next_word_probabilities.ipynb) |
+| 3 | [Generating text](notebooks/03_generating_text.ipynb) | Greedy decoding, sampling, seeds, temperature, top-k | How do we reproduce and audit AI output? | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CoyStan/nlp-presidential-speeches/blob/main/notebooks/03_generating_text.ipynb) |
+| 4 | [Why n-grams break](notebooks/04_why_ngrams_break.ipynb) | Measure sparsity and perplexity, catch the model copying speeches | What are the privacy risks of memorization? | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CoyStan/nlp-presidential-speeches/blob/main/notebooks/04_why_ngrams_break.ipynb) |
+| 5 | [Embeddings](notebooks/05_embeddings.ipynb) | Build word vectors, map policy vocabulary, track meaning across eras | How do models absorb bias, and how do we audit it? | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CoyStan/nlp-presidential-speeches/blob/main/notebooks/05_embeddings.ipynb) |
+| 6 | [Attention & a tiny GPT](notebooks/06_attention_and_transformers.ipynb) | Compute attention by hand, train a transformer, look inside it | What changes between our model and ChatGPT? | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CoyStan/nlp-presidential-speeches/blob/main/notebooks/06_attention_and_transformers.ipynb) |
+| 7 | [Hallucination & governance](notebooks/07_hallucination_and_governance.ipynb) | Catch false "facts", build retrieval with citations, write an evaluation checklist | How should an agency evaluate an AI system? | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CoyStan/nlp-presidential-speeches/blob/main/notebooks/07_hallucination_and_governance.ipynb) |
+
+Each notebook takes 45 to 60 minutes in class. Notebooks 1 to 5 and 7 run in under two minutes. Notebook 6 trains a model for about three minutes on a CPU (faster with Colab's free GPU).
+
+## Quick start
+
+### Students: in your browser (nothing to install)
+
+1. Click an **Open in Colab** badge above. You need a Google account.
+2. Run the first cell (*Setup*). It downloads this repository and the speeches into your Colab session.
+3. Read top to bottom and run each cell with **Shift + Enter**. Try the exercises marked **Try it**.
+
+### Students: on your own computer
+
+You need Python 3.10 or newer and `git`.
+
+```bash
+git clone https://github.com/CoyStan/nlp-presidential-speeches.git
+cd nlp-presidential-speeches
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt  # includes PyTorch (CPU) for notebook 6
+jupyter lab notebooks/
+```
+
+### Try it from the command line
+
+After installing, ask the model what comes next, or let it write:
+
+```bash
+speechlm next "my public"
+speechlm generate "my fellow citizens" --temperature 0.8 --samples 3 --seed 1
+```
+
+```text
+  34.8%  #################                                   life
+   8.7%  ####                                                trust
+   8.7%  ####                                                conduct
+```
+
+### Instructors
+
+See the **[instructor guide](docs/instructor-guide.md)** for session plans, learning objectives, discussion prompts, assignments and common student questions. The notebooks are self-contained, so you can teach any subset. Notebooks 1-3 and 7 make a short module on their own.
+
+## Web explorer
+
+[`docs/index.html`](docs/index.html) is a single-page companion that runs entirely in the browser: type a phrase, see the next-word probabilities, and let the model write while you drag a temperature slider. Each generated word is underlined in proportion to how likely it was. Once the repository is public, it can be served with GitHub Pages (*Settings > Pages > Deploy from branch > `main` / `docs`*). To try it locally:
+
+```bash
+python -m http.server -d docs 8000   # then open http://localhost:8000
+```
+
+## Repository layout
+
+```text
+notebooks/          the seven lessons (executed, so outputs show on GitHub)
+src/speechlm/       small, readable Python package used by the notebooks
+  data.py           load and de-duplicate the speeches; keyword-in-context search
+  tokens.py         tokenizer, vocabulary, byte-pair encoding
+  ngrams.py         n-gram language model, perplexity, generation
+  sampling.py       temperature and top-k
+  embeddings.py     co-occurrence, PPMI and SVD word vectors
+  attention.py      attention in plain NumPy
+  transformer.py    a tiny GPT in PyTorch
+  cli.py            the `speechlm` command
+data/               the speeches (see data/README.md for source and license)
+models/             the pretrained tiny GPT used in notebook 6
+outputs/            next-word tables as CSV, for Excel or Google Sheets
+docs/               web explorer, diagrams, instructor guide
+scripts/            rebuild outputs, explorer data, the model; run all notebooks
+tests/              automated tests
+archive/            the original 2023 exploration notebook
+```
+
+## The data
+
+The speeches come from the [Miller Center of Public Affairs](https://millercenter.org/the-presidency/presidential-speeches) at the University of Virginia, which publishes them as [downloadable data](https://data.millercenter.org/) and states that the speeches are in the public domain. The file is about 25 MB, small enough for regular Git (no Git LFS needed).
+
+The data has quirks worth teaching: 6 duplicated speeches, leftover HTML codes in 223 transcripts, a few speeches given before or after a presidency, and uneven coverage across presidents. See **[data/README.md](data/README.md)** for the full data card and the requested citation.
+
+## For maintainers
+
+```bash
+pip install -e ".[dev,transformer]"
+pytest                                   # unit tests (about 30 seconds)
+python scripts/run_notebooks.py          # execute every notebook, save outputs
+SPEECHLM_FAST=1 python scripts/run_notebooks.py --check   # quick check, used in CI
+python scripts/make_outputs.py           # rebuild outputs/*.csv
+python scripts/build_explorer_data.py    # rebuild docs/data/ngrams.json
+python scripts/train_transformer.py      # retrain models/tiny-gpt-speeches.pt
+```
+
+## License and citation
+
+Code is released under the [MIT License](LICENSE). The speech transcripts are public domain, provided by the Miller Center; please cite them as:
+
+> Miller Center of Public Affairs, University of Virginia. "Presidential Speeches: Downloadable Data." data.millercenter.org.
+
+Originally developed as course material for a public administration class.
