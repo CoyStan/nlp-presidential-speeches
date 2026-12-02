@@ -32,8 +32,8 @@ def apply_temperature(probs: pd.Series, temperature: float) -> pd.Series:
 
 
 def apply_top_k(probs: pd.Series, k: int | None) -> pd.Series:
-    """Keep only the k most likely words, then renormalize."""
-    if k is None or k >= len(probs):
+    """Keep only the k most likely words, then renormalize. k=None or 0 keeps all."""
+    if not k or k >= len(probs):
         return probs
     top = probs.nlargest(k)
     return top / top.sum()

@@ -96,10 +96,35 @@ def test_perplexity_is_infinite_without_smoothing_and_finite_with_it():
     assert math.isfinite(m.perplexity(unseen, lambdas=[0.2, 0.8]))
 
 
-def test_add_k_probabilities_sum_to_one():
+@pytest.mark.parametrize("context", ["the", "."])  # "." also ends a speech
+def test_add_k_probabilities_sum_to_one(context):
     m = NGramModel(2).fit(TOY)
-    total = sum(math.exp(m.log_probs(["the", w], k=0.5)[1]) for w in m.vocab.itos)
+    words = [w for w in m.vocab.itos if w != "<s>"]
+    total = sum(math.exp(m.log_probs([context, w], k=0.5)[1]) for w in words)
     assert total == pytest.approx(1.0)
+
+
+def test_log_probs_agree_with_next_word_probs():
+    m = NGramModel(2).fit(TOY)
+    assert math.exp(m.log_probs([".", "the"])[1]) == pytest.approx(m.next_word_probs(".")["the"])
+
+
+def test_unigram_probabilities_ignore_padding():
+    m = NGramModel(3).fit(TOY)
+    words = [w for w in m.vocab.itos if w != "<s>"]
+    total = sum(math.exp(m.log_probs([w], lambdas=[1.0, 0.0, 0.0])[0]) for w in words)
+    assert total == pytest.approx(1.0, abs=1e-6)
+
+
+def test_string_context_is_tokenized():
+    m = NGramModel(2).fit(TOY)
+    assert m.next_word_probs("Public,").empty  # "," is its own token, so the context is ","
+    assert m.next_word_probs("The PUBLIC")["debt"] == pytest.approx(0.5)
+
+
+def test_top_k_zero_means_no_limit():
+    p = pd.Series([0.5, 0.3, 0.2], index=list("abc"))
+    assert len(apply_top_k(p, 0)) == 3
 
 
 # ------------------------------------------------------------------ sampling
@@ -150,6 +175,15 @@ def test_tiny_transformer_forward_shape():
     assert logits.shape == (2, 8, 50)
     maps = m.attention_maps()
     assert maps[0].shape == (2, 8, 8)
+
+
+def test_evaluate_keeps_eval_mode():
+    pytest.importorskip("torch")
+    from speechlm.transformer import Config, TinyGPT, evaluate
+
+    m = TinyGPT(Config(vocab_size=50, context=8, d_model=16, n_heads=2, n_layers=1)).eval()
+    evaluate(m, np.arange(200) % 50, n_batches=1, batch_size=2)
+    assert not m.training
 
 
 # ------------------------------------------------------------------ real data

@@ -113,7 +113,7 @@ archive/            the original 2023 exploration notebook
 
 The speeches come from the [Miller Center of Public Affairs](https://millercenter.org/the-presidency/presidential-speeches) at the University of Virginia, which publishes them as [downloadable data](https://data.millercenter.org/) and states that the speeches are in the public domain. The file is about 25 MB, small enough for regular Git (no Git LFS needed).
 
-The data has quirks worth teaching: 7 duplicated speeches, a few speeches given before or after a presidency, and uneven coverage across presidents. See **[data/README.md](data/README.md)** for the full data card and the requested citation.
+The data has quirks worth teaching: 6 duplicated speeches, leftover HTML codes in 223 transcripts, a few speeches given before or after a presidency, and uneven coverage across presidents. See **[data/README.md](data/README.md)** for the full data card and the requested citation.
 
 ## For maintainers
 

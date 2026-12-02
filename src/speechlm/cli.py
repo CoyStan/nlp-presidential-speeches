@@ -2,7 +2,7 @@
 
     speechlm next "the public"                    # what word comes next?
     speechlm generate "my fellow citizens" -t 0.8  # let the model write
-    speechlm generate "we must" -n 3 --seed 7      # three samples, reproducible
+    speechlm generate "we must" -s 3 --seed 7      # three samples, reproducible
 """
 
 from __future__ import annotations

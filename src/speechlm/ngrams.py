@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from .sampling import sample_from
-from .tokens import UNK, Vocabulary
+from .tokens import UNK, Vocabulary, tokenize
 
 BOS = "<s>"  # start-of-speech padding token
 _BITS = 16  # each token ID gets 16 bits inside a uint64 key -> up to 65,535 types, n <= 4
@@ -67,12 +67,24 @@ class NGramModel:
             raise ValueError("Vocabulary too large; raise min_count.")
 
         streams = [self._encode(toks) for toks in token_lists]
+        bos = np.uint64(self.vocab.stoi[BOS])
+        self._context_totals: dict[int, tuple[np.ndarray, np.ndarray]] = {}
         for order in range(1, self.n + 1):
             keys = np.concatenate([_keys(s, order) for s in streams])
             uniq, counts = np.unique(keys, return_counts=True)
+            counts = counts.astype(np.int64)
             # The context of each n-gram is its key minus the last word; keeping
             # it sorted lets us find all continuations with a binary search.
-            self._tables[order] = (uniq, counts.astype(np.int64), uniq >> np.uint64(_BITS))
+            ctx = uniq >> np.uint64(_BITS)
+            self._tables[order] = (uniq, counts, ctx)
+            # Denominators: how many real next words followed each context
+            # (padding tokens are never something the model predicts).
+            real = (uniq & np.uint64(_MAX_TYPES - 1)) != bos
+            if order == 1:
+                self._unigram_total = int(counts[real].sum())
+            else:
+                ctx_uniq, inverse = np.unique(ctx[real], return_inverse=True)
+                self._context_totals[order] = (ctx_uniq, np.bincount(inverse, weights=counts[real]))
         self.total_tokens = int(sum(len(s) - (self.n - 1) for s in streams))
         return self
 
@@ -106,7 +118,7 @@ class NGramModel:
 
     def _context_ids(self, context: Sequence[str] | str) -> list[int]:
         if isinstance(context, str):
-            context = context.lower().split()
+            context = tokenize(context)
         context = list(context)
         context = context[max(0, len(context) - (self.n - 1)):] if self.n > 1 else []
         return self.vocab.encode(context)
@@ -147,7 +159,7 @@ class NGramModel:
         unigram first) blends the 1..n-gram estimates instead (interpolation).
         """
         ids = self._ngram_ids(tokens)
-        V = len(self.vocab)
+        V = len(self.vocab) - 1  # every token the model can predict (all but <s>)
         if lambdas is not None:
             if len(lambdas) != self.n or not np.isclose(sum(lambdas), 1):
                 raise ValueError(f"lambdas needs {self.n} weights that sum to 1")
@@ -165,9 +177,12 @@ class NGramModel:
         sub = ids[offset:]
         num = self._count_keys(order, _keys(sub, order)).astype(float)
         if order == 1:
-            den = np.full_like(num, self._tables[1][1].sum(), dtype=float)
+            den = np.full_like(num, self._unigram_total, dtype=float)
         else:
-            den = self._count_keys(order - 1, _keys(sub[:-1], order - 1)).astype(float)
+            ctx_uniq, totals = self._context_totals[order]
+            ctx = _keys(sub[:-1], order - 1)
+            idx = np.minimum(np.searchsorted(ctx_uniq, ctx), len(ctx_uniq) - 1)
+            den = np.where(ctx_uniq[idx] == ctx, totals[idx], 0.0)
         with np.errstate(divide="ignore", invalid="ignore"):
             p = (num + k) / (den + k * V)
         return np.nan_to_num(p, nan=0.0)
@@ -212,7 +227,7 @@ class NGramModel:
         shorter context (fewer words of memory) until it finds one it knows.
         """
         rng = np.random.default_rng(seed)
-        tokens = prompt.lower().split() if isinstance(prompt, str) else list(prompt)
+        tokens = tokenize(prompt) if isinstance(prompt, str) else list(prompt)
         out: list[str] = []
         for _ in range(max_tokens):
             history = ([BOS] * (self.n - 1) + tokens + out)[-(self.n - 1):] if self.n > 1 else []
