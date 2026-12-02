@@ -204,3 +204,46 @@ def test_the_public_is_followed_by_debt_or_lands(speeches):
     m = NGramModel(3).fit(sample)
     top = list(m.next_word_probs("the public").index[:3])
     assert {"debt", "lands"} <= set(top)
+
+
+# ------------------------------------------------------------------ self-checks
+def test_selfcheck_pending_pass_and_fail(capsys):
+    from speechlm.selfcheck import SelfCheck
+
+    c = SelfCheck()
+    c.number("A", None, 3)
+    c.number("B", 3.0004, 3)
+    with pytest.raises(AssertionError, match="C not yet"):
+        c.text("C", "nope", "yes", hint="try again")
+    assert c.results == {"A": "not answered", "B": "correct", "C": "not yet"}
+    assert "not answered yet" in capsys.readouterr().out
+
+
+def test_selfcheck_choice_uses_salted_digest():
+    from speechlm.assignment import CHOICES
+    from speechlm.selfcheck import SelfCheck, digest
+
+    assert digest("Q1", " B ") == digest("Q1", "b") != digest("Q2", "b")
+    assert set(CHOICES) == {"Q6", "Q8", "Q9"} and all(len(v) == 12 for v in CHOICES.values())
+    c = SelfCheck()
+    assert c.choice("Qx", "b", digest("Qx", "b"))
+
+
+def test_selfcheck_complete_marks_structure_only():
+    from speechlm.selfcheck import SelfCheck
+
+    c = SelfCheck()
+    assert c.complete("Memo", {"x": 1}, lambda m: m["x"] == 1)
+    assert c.results["Memo"] == "complete"
+    with pytest.raises(AssertionError):
+        c.complete("Memo2", {}, lambda m: m["missing"])
+
+
+def test_assignment_blank_answers_never_fail():
+    from speechlm.assignment import Assignment
+
+    a = Assignment()
+    for q in ["q1", "q2", "q3", "q4", "q5", "q6", "q8", "q9", "q10"]:
+        getattr(a, q)(None)
+    a.q7(None, None)
+    assert set(a.results.values()) == {"not answered"}

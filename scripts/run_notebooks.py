@@ -37,6 +37,11 @@ def main(args: list[str]) -> int:
             print(f"FAIL {path.name}: {str(exc).splitlines()[-1] if str(exc) else exc}")
             continue
         if not check_only:
+            if nb.metadata.get("speechlm", {}).get("clear_outputs"):
+                # Assignments are stored blank, so students start from a clean notebook
+                for cell in nb.cells:
+                    if cell.cell_type == "code":
+                        cell.outputs, cell.execution_count = [], None
             nbformat.write(nb, path)
         print(f"ok   {path.name}  ({time.time() - start:.0f}s)")
     if failed:
