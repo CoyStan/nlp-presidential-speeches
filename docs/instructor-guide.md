@@ -65,7 +65,17 @@ Pairs work better than individuals: one student drives, the other reads the expl
 - **Key moment:** retrieval returning confident-looking but irrelevant citations for "current unemployment rate".
 - **Discussion:** Use the five discussion questions at the end of the notebook. The checklist table works well as the basis for a group assignment.
 
-## Assignment ideas
+## The graded assignment (notebook 8)
+
+Notebook 8 puts students in the role of a state policy analyst auditing *SpeechWriter*, a vendor's AI drafting tool. Questions 1-9 check themselves as students go (a wrong answer stops with a hint); question 10 is a recommendation memo you grade. See the **[grading note](assignment-grading.md)** for points, a memo rubric, and how to make a new version.
+
+## Using the web explorer in class
+
+- **Warm-up (5 min):** project the *Next word* tool, ask the room to guess what follows "the public", then switch to *Compare eras*.
+- **Tokens (10 min):** before notebook 1's BPE section, have students paste a paragraph from their own agency's website into *How a model reads words* and compare its tokens per word with plain English.
+- **Attention (10 min):** after notebook 6, pick the Eisenhower passage, switch to *Surprise*, and ask why "military-industrial" is dotted (outside the vocabulary) and which words surprised the model.
+
+## More assignment ideas
 
 1. **Procurement memo (individual, 2 pages).** A city agency proposes an LLM chatbot for resident questions. Using the notebook 7 checklist, write a memo to the agency head recommending approval, approval with conditions, or rejection.
 2. **Model audit (pairs).** Pick a policy term. Using notebooks 2 and 5, document how presidents' use of it changed over time and what a model trained on these speeches would "believe" about it. Include at least two charts.

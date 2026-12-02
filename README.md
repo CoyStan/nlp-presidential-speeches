@@ -36,8 +36,9 @@ No prior coding is required. Every notebook runs in the browser on Google Colab,
 | 5 | [Embeddings](notebooks/05_embeddings.ipynb) | Build word vectors, map policy vocabulary, track meaning across eras | How do models absorb bias, and how do we audit it? | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CoyStan/nlp-presidential-speeches/blob/main/notebooks/05_embeddings.ipynb) |
 | 6 | [Attention & a tiny GPT](notebooks/06_attention_and_transformers.ipynb) | Compute attention by hand, train a transformer, look inside it | What changes between our model and ChatGPT? | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CoyStan/nlp-presidential-speeches/blob/main/notebooks/06_attention_and_transformers.ipynb) |
 | 7 | [Hallucination & governance](notebooks/07_hallucination_and_governance.ipynb) | Catch false "facts", build retrieval with citations, write an evaluation checklist | How should an agency evaluate an AI system? | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CoyStan/nlp-presidential-speeches/blob/main/notebooks/07_hallucination_and_governance.ipynb) |
+| 8 | [Assignment: audit a language model](notebooks/08_assignment.ipynb) | Audit a vendor's AI tool for a governor's office: 9 self-checked questions and a recommendation memo | Would you sign this contract, and on what conditions? | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CoyStan/nlp-presidential-speeches/blob/main/notebooks/08_assignment.ipynb) |
 
-Each notebook takes 45 to 60 minutes in class. Notebooks 1 to 5 and 7 run in under two minutes. Notebook 6 trains a model for about three minutes on a CPU (faster with Colab's free GPU).
+Each notebook takes 45 to 60 minutes in class; the assignment takes about 90 minutes and checks answers as students go ([grading note](docs/assignment-grading.md)). Notebooks 1 to 5 and 7 run in under two minutes. Notebook 6 trains a model for about three minutes on a CPU (faster with Colab's free GPU).
 
 ## Quick start
 
@@ -81,7 +82,13 @@ See the **[instructor guide](docs/instructor-guide.md)** for session plans, lear
 
 ## Web explorer
 
-[`docs/index.html`](docs/index.html) is a single-page companion that runs entirely in the browser: type a phrase, see the next-word probabilities, and let the model write while you drag a temperature slider. Each generated word is underlined in proportion to how likely it was. Once the repository is public, it can be served with GitHub Pages (*Settings > Pages > Deploy from branch > `main` / `docs`*). To try it locally:
+[`docs/index.html`](docs/index.html) is an interactive companion that runs entirely in the browser, with no server and no tracking. It has three parts:
+
+- **Next word.** Type a phrase and see which words presidents said next. Switch between all speeches, 1789-1899 and 1945-2023, or **compare eras** side by side. Then let the model write: drag the temperature slider and the same random draws are replayed, so you see only what temperature changes.
+- **How a model reads words.** Paste any text and watch it split into sub-word tokens. Agency jargon (FOIA, OMB apportionments) and Spanish need about twice as many tokens per word as plain English, with a live chart.
+- **Inside the tiny GPT.** Point at any word in famous passages (Roosevelt, Kennedy, Eisenhower, Wilson and others) to see which earlier words each attention head looked at, what the model expected next, and how surprised it was. Two passages come from speeches the model never saw.
+
+It will work on GitHub Pages without changes once the repository is public (*Settings > Pages > Deploy from branch > `main` / `docs`*). To try it locally:
 
 ```bash
 python -m http.server -d docs 8000   # then open http://localhost:8000
@@ -100,6 +107,8 @@ src/speechlm/       small, readable Python package used by the notebooks
   attention.py      attention in plain NumPy
   transformer.py    a tiny GPT in PyTorch
   cli.py            the `speechlm` command
+  selfcheck.py      friendly self-checks used by the assignment
+  assignment.py     the assignment's answer checks
 data/               the speeches (see data/README.md for source and license)
 models/             the pretrained tiny GPT used in notebook 6
 outputs/            next-word tables as CSV, for Excel or Google Sheets
@@ -123,8 +132,10 @@ pytest                                   # unit tests (about 30 seconds)
 python scripts/run_notebooks.py          # execute every notebook, save outputs
 SPEECHLM_FAST=1 python scripts/run_notebooks.py --check   # quick check, used in CI
 python scripts/make_outputs.py           # rebuild outputs/*.csv
-python scripts/build_explorer_data.py    # rebuild docs/data/ngrams.json
+python scripts/build_explorer_data.py    # rebuild docs/data/ngrams-*.json and tokenizer.json
 python scripts/train_transformer.py      # retrain models/tiny-gpt-speeches.pt
+python scripts/build_attention_data.py   # rebuild docs/data/attention.json from the model
+pip install playwright && playwright install chromium   # optional: browser tests for docs/
 ```
 
 ## License and citation
