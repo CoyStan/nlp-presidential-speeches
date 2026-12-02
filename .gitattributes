@@ -1,0 +1,6 @@
+# Keep line endings consistent across Windows and macOS/Linux students
+* text=auto eol=lf
+*.ipynb text eol=lf
+*.json text eol=lf
+*.pt binary
+*.png binary
