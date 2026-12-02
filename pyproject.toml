@@ -8,6 +8,7 @@ version = "1.0.0"
 description = "Learn how large language models are built, step by step, using 230 years of U.S. presidential speeches."
 readme = "README.md"
 license = { text = "MIT" }
+authors = [{ name = "Quetzali Ramirez Guillen" }]
 requires-python = ">=3.10"
 dependencies = [
   "numpy>=1.24",

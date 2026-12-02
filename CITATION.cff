@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use or adapt this course, please cite it as below."
+title: "How LLMs are built, told through 230 years of presidential speeches"
+type: software
+authors:
+  - given-names: Quetzali
+    family-names: Ramirez Guillen
+repository-code: "https://github.com/CoyStan/nlp-presidential-speeches"
+abstract: >-
+  A hands-on course for public administration students on how large
+  language models work, built step by step from U.S. presidential speeches
+  in the Miller Center archive.
+keywords:
+  - large language models
+  - public administration
+  - education
+  - natural language processing
+license:
+  - MIT
+  - CC-BY-4.0
+references:
+  - type: data
+    title: "Presidential Speeches: Downloadable Data"
+    authors:
+      - name: "Miller Center of Public Affairs, University of Virginia"
+    url: "https://data.millercenter.org/"
