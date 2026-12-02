@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next word: a language model built from presidential speeches</title>
+<meta name="description" content="Type a phrase and see which word 230 years of U.S. presidential speeches say comes next. Then let the model write, and watch how temperature changes its choices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f6f7f9;
+    --sheet: #ffffff;
+    --ink: #1b1f2a;
+    --ink-2: #4f5566;
+    --ink-3: #7a8091;
+    --rule: #dfe2e8;
+    --navy: #1a3a6b;
+    --bar: #2a78d6;
+    --bar-soft: #cde2fb;
+    --pick: #c98500;
+    --pick-soft: #fdf3dc;
+    --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Merriweather", Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 var(--sans); }
+  a { color: var(--navy); text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--pick); outline-offset: 2px; border-radius: 4px; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+
+  header.site { padding: 40px 0 8px; }
+  .site h1 { font: 700 2.1rem/1.15 var(--sans); letter-spacing: -0.02em; margin: 0 0 12px; }
+  .site p { margin: 0 0 8px; color: var(--ink-2); max-width: 62ch; }
+  .site .meta { font-size: 0.9rem; color: var(--ink-3); }
+
+  /* The prompt line: the phrase, then a live blank */
+  .prompt { margin: 28px 0 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 22px 22px 18px; }
+  .prompt label { display: block; font-weight: 600; font-size: 0.95rem; color: var(--ink-2); margin-bottom: 10px; }
+  .line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; font-family: var(--serif); font-size: clamp(1.4rem, 4.6vw, 2rem); }
+  .line input { flex: 0 1 auto; max-width: 100%; min-width: 4ch; font: inherit; color: var(--ink); background: transparent; border: none; border-bottom: 2px solid var(--rule); padding: 2px 0 4px; }
+  .line input:focus { outline: none; border-bottom-color: var(--navy); }
+  .blank { color: var(--pick); font-style: italic; white-space: nowrap; }
+  .examples { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .examples button { font: 500 0.9rem var(--sans); color: var(--navy); background: #eef3fa; border: 1px solid #d5e2f3; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .examples button:hover { background: #e2ecf8; }
+
+  section { margin-top: 36px; }
+  h2 { font: 700 1.25rem/1.3 var(--sans); margin: 0 0 6px; }
+  .note { color: var(--ink-2); margin: 0 0 16px; font-size: 0.97rem; }
+
+  /* Next-word bars */
+  .bars { list-style: none; margin: 0; padding: 0; }
+  .bars li { display: grid; grid-template-columns: minmax(84px, 9.5rem) 1fr 3.6rem; align-items: center; gap: 10px; }
+  .bars button { all: unset; display: contents; cursor: pointer; }
+  .bars .w { font: 400 1rem var(--serif); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 0; }
+  .bars .track { height: 20px; position: relative; }
+  .bars .fill { position: absolute; inset: 0 auto 0 0; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 2px; transition: width 220ms ease; }
+  .bars .p { font-size: 0.88rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .bars li:hover .fill, .bars li:focus-within .fill { background: var(--navy); }
+  .bars li.rest .fill { background: #c7ccd6; }
+  .bars li.rest .w { color: var(--ink-3); font-family: var(--sans); font-size: 0.9rem; }
+  .source { font-size: 0.9rem; color: var(--ink-3); margin-top: 12px; }
+  .empty { padding: 16px; background: var(--sheet); border: 1px dashed var(--rule); border-radius: 10px; color: var(--ink-2); }
+
+  /* Writer */
+  .controls { display: grid; grid-template-columns: 1fr auto; gap: 14px 20px; align-items: end; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 18px 20px; }
+  .slider label { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; }
+  .slider output { font-variant-numeric: tabular-nums; color: var(--navy); }
+  .slider input { width: 100%; accent-color: var(--navy); }
+  .slider .ends { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--ink-3); }
+  .buttons { display: flex; gap: 8px; }
+  .btn { font: 600 0.95rem var(--sans); border-radius: 10px; padding: 10px 16px; cursor: pointer; border: 1px solid var(--navy); }
+  .btn.primary { background: var(--navy); color: #fff; }
+  .btn.primary:hover { background: #10294f; }
+  
+  .speech { margin-top: 16px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 24px 24px 20px; font: 400 1.12rem/2.3 var(--serif); min-height: 120px; }
+  .speech .given { color: var(--ink-3); }
+  .speech .tok { position: relative; padding-bottom: 3px; background-image: linear-gradient(var(--pick), var(--pick)); background-repeat: no-repeat; background-position: 0 100%; border-radius: 2px; cursor: help; }
+  .speech .tok:hover, .speech .tok:focus { background-color: var(--pick-soft); outline: none; }
+  .speech .placeholder { font-family: var(--sans); font-size: 0.95rem; color: var(--ink-3); line-height: 1.6; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.86rem; color: var(--ink-2); margin-top: 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; width: 22px; background: var(--pick); border-radius: 1px; }
+  .detail { margin-top: 12px; font-size: 0.93rem; color: var(--ink-2); min-height: 1.5em; }
+  .detail b { font-family: var(--serif); color: var(--ink); }
+
+  .how { border-top: 1px solid var(--rule); margin-top: 48px; padding-top: 28px; }
+  .how ol { padding-left: 1.2em; margin: 0; }
+  .how li { margin-bottom: 10px; color: var(--ink-2); }
+  .how li strong { color: var(--ink); }
+  footer { margin: 40px 0 48px; font-size: 0.88rem; color: var(--ink-3); }
+
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    header.site { padding-top: 28px; }
+    .site h1 { font-size: 1.7rem; }
+    .controls { grid-template-columns: 1fr; }
+    .speech { padding: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bars .fill { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <h1>What would a president say next?</h1>
+    <p>This is a language model, the same basic idea behind ChatGPT, built only by counting words in <span id="nSpeeches">1,034</span> U.S. presidential speeches. Type a phrase and see which words most often came next.</p>
+    <p class="meta">Part of <a href="https://github.com/CoyStan/nlp-presidential-speeches">How LLMs are built</a>, a course for public administration students. Speeches from <span id="span">1789 to 2023</span>.</p>
+  </header>
+
+  <div class="prompt">
+    <label for="phrase">Your phrase</label>
+    <div class="line"><input id="phrase" value="the public" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="contextNote"><span class="blank" id="blank" aria-hidden="true">___</span></div>
+    <div class="examples" aria-label="Example phrases">
+      <button type="button">my public</button>
+      <button type="button">my fellow</button>
+      <button type="button">social security</button>
+      <button type="button">we must</button>
+      <button type="button">the federal</button>
+      <button type="button">health care</button>
+    </div>
+  </div>
+
+  <section aria-labelledby="h-next">
+    <h2 id="h-next">Next-word probabilities</h2>
+    <p class="note" id="contextNote">The model only looks at your last two words.</p>
+    <ul class="bars" id="bars" aria-live="polite"></ul>
+    <p class="source" id="sourceNote"></p>
+  </section>
+
+  <section aria-labelledby="h-write">
+    <h2 id="h-write">Let the model write</h2>
+    <p class="note">The model picks each next word at random, weighted by these probabilities. Temperature controls how adventurous it is. After writing, drag the slider: the dice stay the same, so you see only what temperature changes.</p>
+    <div class="controls">
+      <div class="slider">
+        <label for="temp">Temperature <output id="tempOut" for="temp">1.0</output></label>
+        <input id="temp" type="range" min="0" max="2.5" step="0.1" value="1">
+        <div class="ends"><span>0: always the top word</span><span>high: anything goes</span></div>
+      </div>
+      <div class="buttons">
+        <button class="btn primary" id="write" type="button">Write 25 words</button>
+      </div>
+    </div>
+    <div class="speech" id="speech" aria-live="polite"><span class="placeholder">Press "Write 25 words". The model will continue your phrase.</span></div>
+    <div class="legend" aria-hidden="true">
+      <span>Underline thickness shows how likely each word was when picked:</span>
+      <span><i style="height:6px"></i> likely</span>
+      <span><i style="height:1px"></i> unlikely</span>
+    </div>
+    <p class="detail" id="detail">Hover or tap a word to see what else the model considered.</p>
+  </section>
+
+  <section class="how" aria-labelledby="h-how">
+    <h2 id="h-how">How this works</h2>
+    <ol>
+      <li><strong>Count.</strong> For every pair of words in the speeches, count which word came next. "the public" was followed by <em>debt</em> 243 times and <em>lands</em> 213 times.</li>
+      <li><strong>Divide.</strong> Turn counts into probabilities: each count divided by the total. That table is the whole model.</li>
+      <li><strong>Back off.</strong> If your last two words never appeared together, the model falls back to your last word alone.</li>
+      <li><strong>Sample.</strong> To write, pick a word at random using those probabilities, add it, and repeat. Large models like ChatGPT do the same loop, with a neural network instead of a count table.</li>
+    </ol>
+    <p class="note" style="margin-top:16px">The model has no idea whether anything it writes is true. It only knows which words tended to follow which. The course notebooks explain why that matters for government use of AI.</p>
+  </section>
+
+  <footer>
+    Data: Miller Center of Public Affairs, University of Virginia, <a href="https://data.millercenter.org/">Presidential Speeches: Downloadable Data</a>. The speeches are in the public domain. This page runs entirely in your browser.
+  </footer>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const PUNCT = new Set([".", ",", ";", ":", "!", "?"]);
+  let D = null, idx = null;
+
+  const tokenize = (s) => (s.toLowerCase().replace(/[‘’]/g, "'").match(/[a-z0-9]+(?:['\-][a-z0-9]+)*|[.,;:!?]/g) || []);
+  const detok = (toks) => toks.reduce((s, t) => (PUNCT.has(t) || !s ? s + t : s + " " + t), "");
+
+  function unpack(entry) {
+    const [total, flat] = entry, out = [];
+    for (let i = 0; i < flat.length; i += 2) out.push([D.vocab[flat[i]], flat[i + 1] / total]);
+    return { total, items: out };
+  }
+
+  // Returns {items, total, used} for the longest context we have seen.
+  function lookup(toks) {
+    const ids = toks.map((t) => idx.get(t));
+    const n = ids.length;
+    if (n >= 2 && ids[n - 2] !== undefined && ids[n - 1] !== undefined) {
+      const e = D.tri[ids[n - 2] + "," + ids[n - 1]];
+      if (e) return { ...unpack(e), used: toks.slice(-2) };
+    }
+    if (n >= 1 && ids[n - 1] !== undefined && D.bi[ids[n - 1]]) {
+      return { ...unpack(D.bi[ids[n - 1]]), used: toks.slice(-1) };
+    }
+    return null;
+  }
+
+  function withTemperature(items, T) {
+    if (T === 0) return items.map(([w], i) => [w, i === 0 ? 1 : 0]);
+    const ws = items.map(([w, p]) => [w, Math.pow(p, 1 / T)]);
+    const z = ws.reduce((s, [, v]) => s + v, 0);
+    return ws.map(([w, v]) => [w, v / z]);
+  }
+
+  // Small seeded random-number generator, so "Write" is repeatable.
+  function rng(seed) {
+    return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+
+  function renderBars() {
+    const input = $("phrase");
+    input.size = Math.max(4, input.value.length + 1);
+    const toks = tokenize(input.value);
+    $("blank").textContent = "___";
+    const bars = $("bars");
+    bars.innerHTML = "";
+    if (!toks.length) { bars.innerHTML = '<li class="empty" style="display:block">Type a word or two to start.</li>'; $("sourceNote").textContent = ""; return; }
+    const r = lookup(toks);
+    if (!r) {
+      bars.innerHTML = `<li class="empty" style="display:block">No president used “${toks.at(-1)}” often enough for this model to learn from. Try a more common word.</li>`;
+      $("sourceNote").textContent = ""; return;
+    }
+    const top = r.items.slice(0, 10);
+    $("blank").textContent = top[0][0] + "?";
+    const shown = top.reduce((s, [, p]) => s + p, 0);
+    const max = top[0][1];
+    for (const [w, p] of top) {
+      const li = document.createElement("li");
+      li.innerHTML = `<button type="button" aria-label="Add “${w}” to the phrase (${(p * 100).toFixed(1)}%)"><span class="w">${PUNCT.has(w) ? "“" + w + "”" : w}</span><span class="track"><span class="fill" style="width:${(p / max) * 100}%"></span></span><span class="p">${fmt(p)}</span></button>`;
+      li.querySelector("button").addEventListener("click", () => { $("phrase").value = detok([...toks, w]); renderBars(); });
+      bars.appendChild(li);
+    }
+    if (shown < 0.995) {
+      const li = document.createElement("li"); li.className = "rest";
+      li.innerHTML = `<span class="w">all other words</span><span class="track"><span class="fill" style="width:${Math.min(100, ((1 - shown) / max) * 100)}%"></span></span><span class="p">${fmt(1 - shown)}</span>`;
+      bars.appendChild(li);
+    }
+    const ctx = r.used.join(" ");
+    $("sourceNote").textContent = r.used.length === 2
+      ? `Based on ${r.total.toLocaleString()} times a president said “${ctx}”. Click a word to add it.`
+      : `“${toks.slice(-2).join(" ")}” is too rare, so this uses only the last word: ${r.total.toLocaleString()} times a president said “${ctx}”.`;
+  }
+  const fmt = (p) => (p >= 0.1 ? (p * 100).toFixed(0) : p >= 0.01 ? (p * 100).toFixed(1) : "<1") + "%";
+
+  let seed = 1;
+  function write(newSeed) {
+    if (newSeed) seed = Math.floor(Math.random() * 1e9);
+    const T = parseFloat($("temp").value);
+    const given = tokenize($("phrase").value);
+    if (!given.length) return;
+    const rand = rng(seed);
+    const out = [], meta = [];
+    for (let i = 0; i < 25; i++) {
+      let r = lookup([...given, ...out]);
+      if (!r) { // unknown word: restart from the most common sentence opener
+        r = lookup(["."]);
+      }
+      const probs = withTemperature(r.items, T);
+      let u = rand(), pick = probs[probs.length - 1];
+      for (const pr of probs) { u -= pr[1]; if (u <= 0) { pick = pr; break; } }
+      out.push(pick[0]);
+      meta.push({ p: pick[1], options: probs.slice(0, 5), used: r.used });
+    }
+    renderSpeech(given, out, meta, T);
+  }
+
+  function renderSpeech(given, out, meta, T) {
+    const box = $("speech");
+    box.innerHTML = `<span class="given">${detok(given)}</span>`;
+    out.forEach((w, i) => {
+      const m = meta[i];
+      const span = document.createElement("span");
+      span.className = "tok"; span.tabIndex = 0; span.textContent = w;
+      span.style.backgroundSize = `100% ${Math.max(1, Math.round(1 + m.p * 6))}px`;
+      const show = () => {
+        $("detail").innerHTML = `After “${m.used.join(" ")}”, the model picked <b>${w}</b> (${fmt(m.p)} at temperature ${T.toFixed(1)}). Top options: ` +
+          m.options.map(([x, p]) => `<b>${x}</b> ${fmt(p)}`).join(", ") + ".";
+      };
+      span.addEventListener("mouseenter", show); span.addEventListener("focus", show); span.addEventListener("click", show);
+      box.append(PUNCT.has(w) ? "" : " ", span);
+    });
+    $("detail").textContent = "Hover or tap a word to see what else the model considered.";
+  }
+
+  let written = false;
+  $("temp").addEventListener("input", (e) => {
+    $("tempOut").textContent = parseFloat(e.target.value).toFixed(1);
+    if (written) write(false); // same dice, new temperature
+  });
+  $("phrase").addEventListener("input", renderBars);
+  $("write").addEventListener("click", () => { written = true; write(true); });
+  document.querySelectorAll(".examples button").forEach((b) =>
+    b.addEventListener("click", () => { $("phrase").value = b.textContent; renderBars(); $("phrase").focus(); }));
+
+  fetch("data/ngrams.json").then((r) => r.json()).then((data) => {
+    D = data; idx = new Map(D.vocab.map((w, i) => [w, i]));
+    $("nSpeeches").textContent = D.speeches.toLocaleString();
+    $("span").textContent = `${D.first.slice(0, 4)} to ${D.last.slice(0, 4)}`;
+    renderBars();
+  }).catch(() => {
+    $("bars").innerHTML = '<li class="empty" style="display:block">Could not load data/ngrams.json. If you opened this file directly, serve the folder instead: <code>python -m http.server -d docs</code>, then visit http://localhost:8000.</li>';
+  });
+})();
+</script>
+</body>
+</html>

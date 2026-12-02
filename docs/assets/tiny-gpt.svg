@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" role="img" aria-labelledby="t d">
+  <title id="t">Architecture of the tiny GPT trained in notebook 6</title>
+  <desc id="d">Tokens are turned into vectors by a token embedding plus a position embedding. Two transformer blocks follow, each with layer norm, masked self-attention with four heads, a residual connection, layer norm, a feed-forward network, and another residual connection. A final layer norm and linear layer produce one score per vocabulary word, and softmax turns the scores into next-word probabilities.</desc>
+  <style>
+    .bg { fill: #fcfcfb; }
+    .box { fill: #ffffff; stroke: #d6d5d0; stroke-width: 1.5; }
+    .t { font: 600 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0b0b0b; }
+    .s { font: 400 12.5px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #52514e; }
+    .w { font: 600 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #ffffff; }
+    .mono { font: 500 13px ui-monospace, "SF Mono", Menlo, Consolas, monospace; fill: #0b0b0b; }
+    .arrow { stroke: #8a8984; stroke-width: 1.8; fill: none; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a8984"/></marker></defs>
+  <rect class="bg" width="760" height="560" rx="12"/>
+
+  <!-- bottom: input tokens -->
+  <g font-family="ui-monospace, Menlo, monospace">
+    <rect class="box" x="150" y="500" width="70" height="30" rx="6"/><text class="mono" x="185" y="520" text-anchor="middle">the</text>
+    <rect class="box" x="230" y="500" width="80" height="30" rx="6"/><text class="mono" x="270" y="520" text-anchor="middle">public</text>
+    <rect class="box" x="320" y="500" width="70" height="30" rx="6"/><text class="mono" x="355" y="520" text-anchor="middle">debt</text>
+    <rect class="box" x="400" y="500" width="60" height="30" rx="6"/><text class="mono" x="430" y="520" text-anchor="middle">must</text>
+    <rect class="box" x="470" y="500" width="50" height="30" rx="6"/><text class="mono" x="495" y="520" text-anchor="middle">be</text>
+  </g>
+  <text class="s" x="540" y="520">tokens in</text>
+  <path class="arrow" d="M335 496 V 470" marker-end="url(#a)"/>
+
+  <!-- embeddings -->
+  <rect class="box" x="130" y="420" width="410" height="46" rx="8"/>
+  <text class="t" x="335" y="440" text-anchor="middle">Token embedding + position embedding</text>
+  <text class="s" x="335" y="457" text-anchor="middle">each token becomes 128 numbers, plus its position</text>
+  <path class="arrow" d="M335 416 V 392" marker-end="url(#a)"/>
+
+  <!-- transformer block -->
+  <rect x="120" y="190" width="430" height="198" rx="12" fill="#eef4fc" stroke="#9ec5f4" stroke-width="1.5"/>
+  <text class="t" x="566" y="214" fill="#256abf" style="fill:#256abf">Transformer block</text>
+  <text class="s" x="566" y="232">× 2 layers</text>
+  <text class="s" x="566" y="250">(GPT-3: × 96)</text>
+  <text class="s" x="566" y="300">+ layer norm and</text>
+  <text class="s" x="566" y="318">shortcut ("residual")</text>
+  <text class="s" x="566" y="336">connections</text>
+
+  <rect x="140" y="320" width="390" height="50" rx="8" fill="#2a78d6"/>
+  <text class="w" x="335" y="341" text-anchor="middle">Masked self-attention · 4 heads</text>
+  <text x="335" y="359" text-anchor="middle" style="font:400 12.5px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;fill:#e6f0fb">each word looks back at earlier words and blends them in</text>
+  <path class="arrow" d="M335 316 V 286" marker-end="url(#a)"/>
+  <rect class="box" x="140" y="230" width="390" height="50" rx="8"/>
+  <text class="t" x="335" y="251" text-anchor="middle">Feed-forward network</text>
+  <text class="s" x="335" y="269" text-anchor="middle">each word is processed on its own (128 → 512 → 128)</text>
+  
+  <path class="arrow" d="M335 226 V 160" marker-end="url(#a)"/>
+
+  <!-- output -->
+  <rect class="box" x="130" y="110" width="410" height="46" rx="8"/>
+  <text class="t" x="335" y="130" text-anchor="middle">Linear layer + softmax</text>
+  <text class="s" x="335" y="147" text-anchor="middle">a probability for each of the 8,001 words in the vocabulary</text>
+  <path class="arrow" d="M335 106 V 84" marker-end="url(#a)"/>
+
+  <g transform="translate(150,26)">
+    <text class="s" x="0" y="12">next word after "the public debt must be":</text>
+    <text class="mono" x="0" y="38">paid</text><rect x="64" y="27" width="150" height="14" rx="3" fill="#2a78d6"/>
+    <text class="mono" x="230" y="38">reduced</text><rect x="304" y="27" width="50" height="14" rx="3" fill="#2a78d6"/>
+    <text class="s" x="364" y="38">…</text>
+  </g>
+  <text class="s" x="540" y="56">probabilities out</text>
+</svg>
