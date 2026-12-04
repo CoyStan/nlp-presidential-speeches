@@ -9,9 +9,13 @@ A hands-on course for **public administration and public policy students** on ho
 
 No prior coding is required. Every notebook runs in the browser on Google Colab, explains each step in plain language, and ends with what it means for government.
 
+**[Try the interactive explorer](https://coystan.github.io/nlp-presidential-speeches/#next).** Compare what the model predicts after "the public" and "my public" without installing anything.
+
 <p align="center">
-  <img src="docs/assets/how-an-llm-writes.svg" alt="How a language model writes: the text so far goes into a model, which gives probabilities for the next word (americans 71%, citizens 22%); one word is picked, added, and the loop repeats." width="100%">
+  <img src="docs/assets/context-changes-predictions.png" alt="Changing one word changes the prediction. After 'the public', the model might predict 'debt' or 'lands'. After 'my public', it might predict 'life' or 'trust'." width="100%">
 </p>
+
+[See how the model uses these predictions to write a sentence.](docs/assets/how-an-llm-writes.svg)
 
 ## What you will find out
 
@@ -83,17 +87,25 @@ See the **[instructor guide](docs/instructor-guide.md)** for session plans, lear
 
 ## Web explorer
 
-[`docs/index.html`](docs/index.html) is an interactive companion that runs entirely in the browser, with no server and no tracking. It has three parts:
+The [live explorer](https://coystan.github.io/nlp-presidential-speeches/) runs entirely in the browser. It has three parts:
 
 - **Next word.** Type a phrase and see which words presidents said next. Switch between all speeches, 1789-1899 and 1945-2023, or **compare eras** side by side. Then let the model write: drag the temperature slider and the same random draws are replayed, so you see only what temperature changes.
 - **How a model reads words.** Paste any text and watch it split into sub-word tokens. Agency jargon (FOIA, OMB apportionments) and Spanish need about twice as many tokens per word as plain English, with a live chart.
 - **Inside the tiny GPT.** Point at any word in famous passages (Roosevelt, Kennedy, Eisenhower, Wilson and others) to see which earlier words each attention head looked at, what the model expected next, and how surprised it was. Two passages come from speeches the model never saw.
 
-It will work on GitHub Pages without changes once the repository is public (*Settings > Pages > Deploy from branch > `main` / `docs`*). To try it locally:
+To try it locally:
 
 ```bash
 python -m http.server -d docs 8000   # then open http://localhost:8000
 ```
+
+## From a model output to an agency decision
+
+<p align="center">
+  <img src="docs/assets/verify-an-ai-claim.png" alt="An analyst checks an AI draft that incorrectly dates the U.S. Constitution to 1868. Grant was discussing Arkansas's constitution. The U.S. Constitution was ratified in 1788." width="100%">
+</p>
+
+In [lesson 7](notebooks/07_hallucination_and_governance.ipynb), trace the wrong date to a real speech, then test whether the sources a model retrieves actually support its answer. Use what you found in the [vendor audit assignment](notebooks/08_assignment.ipynb).
 
 ## Repository layout
 
